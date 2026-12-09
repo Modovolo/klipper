@@ -29,7 +29,12 @@ case "$OPERATION" in
     # First sync seeds missing production from the fork baseline, not the new merge.
     refs=(HEAD:refs/heads/dev)
     if ! git show-ref --verify --quiet "$prod"; then refs+=("$base:refs/heads/prod"); fi
-    git push --atomic origin "${refs[@]}"
+    if ! git push --atomic origin "${refs[@]}"; then
+      if ! git diff --quiet "$start" HEAD -- .github/workflows; then
+        echo "::error::This merge changes workflow files. If GitHub denied the push for workflows permission, configure SOURCE_BOT_TOKEN with Contents and Workflows write access. No refs were updated."
+      fi
+      exit 1
+    fi
     echo "Synced upstream $upstream into dev at $(git rev-parse HEAD)." >> "$GITHUB_STEP_SUMMARY"
     ;;
   promote)
