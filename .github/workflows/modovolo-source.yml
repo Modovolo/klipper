@@ -1,0 +1,43 @@
+name: Modovolo source management
+
+on:
+  push:
+    branches: [master]
+    paths: [".github/workflows/modovolo-source.yml", ".github/scripts/manage-source.sh"]
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Source operation
+        type: choice
+        options: [sync, promote]
+        default: sync
+      dev_sha:
+        description: Full dev commit to promote (required for promotion)
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: modovolo-source-management
+  cancel-in-progress: false
+
+jobs:
+  manage:
+    if: github.repository == 'Modovolo/klipper' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.SOURCE_BOT_TOKEN || github.token }}
+      - name: Update source branches
+        env:
+          GH_TOKEN: ${{ secrets.SOURCE_BOT_TOKEN || github.token }}
+          OPERATION: ${{ inputs.operation || 'sync' }}
+          DEV_SHA: ${{ inputs.dev_sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: bash .github/scripts/manage-source.sh

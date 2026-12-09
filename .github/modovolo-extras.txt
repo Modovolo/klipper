@@ -1,0 +1,24 @@
+# Fork-maintained modules, not an assertion of original authorship.
+# Paths relative to klippy/extras. Include helpers and historical module names.
+bed_power_manager.py
+bfp_dual_calibration.py
+bfp_dual_mesh.py
+bfp_dual_mesh_math.py
+bfp_split_z_test.py
+bfp_start_guard.py
+dual_bed_mesh.py
+dual_calibration.py
+dual_mesh.py
+dual_mesh_math.py
+dual_probe.py
+idex_z_offset.py
+layer_shift_guard.py
+preflight.py
+split_z_test.py
+start_guard.py
+tam.py
+tam_mesh.py
+tam_mesh_math.py
+y_phase.py
+y_square.py
+y_tilt.py
