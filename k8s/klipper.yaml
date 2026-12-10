@@ -1,0 +1,44 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: klipper
+  namespace: fleet
+  labels:
+    app: klipper
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: klipper
+  template:
+    metadata:
+      labels:
+        app: klipper
+    spec:
+      imagePullSecrets:
+        - name: dockerhub-creds
+      containers:
+        - name: klipper
+          image: jmarji/klipper:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 7125
+              name: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: klipper
+  namespace: fleet
+  labels:
+    app: klipper
+spec:
+  selector:
+    app: klipper
+  ports:
+    - name: http
+      port: 7125
+      targetPort: 7125
+      protocol: TCP
+  type: ClusterIP
